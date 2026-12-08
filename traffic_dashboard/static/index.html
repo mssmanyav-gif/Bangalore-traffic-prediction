@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bengaluru Traffic Intelligence Dashboard</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263650;--text:#edf4ff;--muted:#91a4bf;--cyan:#38c6d9;--green:#35c58a;--amber:#f4b64d;--red:#f16b70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+header{padding:22px 4.5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:#0e1829}
+.brand{display:flex;gap:13px;align-items:center}.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#1e9bb4,#35c58a);display:grid;place-items:center;font-size:22px}
+h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.badge{border:1px solid #2c6b57;background:#16322b;color:#7fe3b8;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.5px}.badge.off{border-color:#70572c;background:#302719;color:#ffd58a}
+main{max-width:1440px;margin:auto;padding:24px 4.5% 40px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:12px;flex-wrap:wrap}.intro h2{font-size:23px;margin:0 0 4px}.intro p{color:var(--muted);margin:0}
+.filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:9px;font:inherit}
+.btn{background:linear-gradient(135deg,#1e9bb4,#35c58a);border:0;color:#04141a;font-weight:700;padding:9px 16px;border-radius:9px}.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line);font-weight:500}.btn.ghost:hover{border-color:var(--cyan)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;min-height:30px;margin-bottom:14px;align-items:center}
+.chip{background:#12344a;border:1px solid #1e6a86;color:#a8e6f2;padding:4px 11px;border-radius:20px;font-size:11px}.chip:hover{background:#18465f}.chips .hint{color:var(--muted);font-size:11px}
+.grid{display:grid;gap:16px;margin-bottom:16px}.kpis{grid-template-columns:repeat(4,1fr)}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.kpi-label{color:var(--muted);font-size:12px}.kpi-value{font-size:28px;font-weight:750;margin:7px 0 2px;letter-spacing:-.7px}.kpi-note{color:var(--muted);font-size:11px}
+.content{grid-template-columns:1.5fr 1fr}.two{grid-template-columns:1fr 1fr}
+.card h3{font-size:14px;margin:0 0 3px}.card .desc{color:var(--muted);font-size:11px;margin:0 0 14px}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;background:var(--panel2);padding:3px;border-radius:9px}.tab{background:none;border:0;padding:5px 11px;border-radius:7px;font-size:11px;color:var(--muted)}.tab.on{background:#223a58;color:var(--text)}
+.chart{height:230px;display:flex;align-items:end;gap:6px;padding:10px 4px 0;border-bottom:1px solid var(--line)}
+.bar-wrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:0;background:none;border:0;padding:0;position:relative;transition:opacity .2s}
+.bar-wrap:hover .bar{filter:brightness(1.25)}.bar-wrap:focus-visible{outline:2px solid var(--cyan);border-radius:6px}
+.bar{width:min(34px,82%);border-radius:7px 7px 2px 2px;min-height:3px;transition:height .4s,filter .15s;position:relative}
+.bar.Low{background:linear-gradient(180deg,#3fd69a,#23825b)}.bar.Medium{background:linear-gradient(180deg,var(--amber),#b77927)}.bar.High{background:linear-gradient(180deg,#f78086,#a73b40)}
+.bar-wrap.sel .bar{box-shadow:0 0 0 2px var(--text)}.bar-wrap.dim{opacity:.22}
+.actual{position:absolute;left:-4px;right:-4px;height:0;border-top:2px dashed #fff;opacity:.85}
+.bar-label{font-size:10px;color:var(--muted);white-space:nowrap}.bar-wrap.sel .bar-label{color:var(--text);font-weight:700}.bar-num{font-size:9px;color:#c8d6e9}.star{color:var(--cyan);font-size:11px;height:13px}
+.legend{display:flex;gap:8px;margin-top:12px;color:var(--muted);font-size:11px;flex-wrap:wrap;align-items:center}
+.lv{background:var(--panel2);border:1px solid var(--line);padding:3px 10px;border-radius:20px;font-size:11px;display:inline-flex;gap:6px;align-items:center}.lv:hover{border-color:var(--cyan)}.lv.on{border-color:var(--text);background:#223a58}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.check{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
+.detail{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.tile{background:var(--panel2);padding:11px 12px;border-radius:9px}.tile .v{font-size:18px;font-weight:700}.tile .l{color:var(--muted);font-size:11px}.tile small{color:var(--muted);font-size:11px;font-weight:400}
+.hintbox{grid-column:1/-1;background:var(--panel2);padding:12px;border-radius:9px;color:var(--muted);font-size:12px;text-align:center}
+.ring-area{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center}.ring{width:150px;height:150px;border-radius:50%;position:relative;flex:none;background:#263650}
+.ring:after{content:"";position:absolute;inset:19px;border-radius:50%;background:var(--panel)}
+.ring-center{position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center}.ring-center strong{font-size:24px}.ring-center span{font-size:10px;color:var(--muted)}
+.legend-list{display:grid;gap:8px;flex:1;min-width:180px}
+.legend-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;background:var(--panel2);border:1px solid transparent;border-radius:9px;padding:9px 11px;width:100%}.legend-row:hover{border-color:var(--cyan)}.legend-row.on{border-color:var(--text)}.legend-row span:first-child{color:var(--muted)}
+.swatch{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.map{width:100%;height:auto;background:#0e1829;border-radius:10px}.map circle{cursor:pointer;transition:r .15s,opacity .2s}.map circle:hover{stroke:#fff;stroke-width:2}.map text{fill:#cfe1f8;font-size:10px;pointer-events:none}
+.heat{display:grid;gap:3px;font-size:10px}.heat .c{border:0;border-radius:5px;height:30px;color:#06101c;font-weight:700;font-size:10px;transition:transform .1s,opacity .2s;padding:0}
+.heat .c:hover{transform:scale(1.12);z-index:2;outline:2px solid #fff}.heat .c.sel{outline:2px solid #fff;transform:scale(1.1)}.heat .c.dim{opacity:.2}
+.heat .h{color:var(--muted);text-align:center;align-self:center}.heat .d{color:var(--muted);align-self:center;padding-right:4px}
+.form{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.form select{flex:1;min-width:110px}
+.result{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.times{display:grid;gap:10px}.trow{background:var(--panel2);border-radius:9px;padding:10px 12px;font-size:12px}.trow .tl{color:var(--muted);margin-bottom:6px;font-size:11px}.hrs{display:flex;gap:6px;flex-wrap:wrap}
+.hb{background:#12344a;border:1px solid #1e6a86;color:#a8e6f2;padding:3px 10px;border-radius:20px;font-size:11px}.hb:hover,.hb.on{background:#1e6a86;color:#fff}
+.mrow{display:flex;justify-content:space-between;gap:10px;background:var(--panel2);border-radius:9px;padding:11px 13px;font-size:12px;margin-top:8px}.mrow span:first-child{color:var(--muted)}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table th{text-align:left;color:var(--muted);font-weight:500;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.table th.sort{cursor:pointer}.table th.sort:hover{color:var(--text)}.table td{padding:9px 8px;border-bottom:1px solid #202e43}.table tbody tr{cursor:pointer;transition:background .15s}.table tbody tr:hover{background:#17243a}.table tbody tr.sel{background:#1b3a52}
+.pill{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;display:inline-block}.pill.Low{background:#193c35;color:#75e0b5}.pill.Medium{background:#3c321d;color:#ffd27d}.pill.High{background:#43232a;color:#ff9ea3}.pill.no{background:#263650;color:#91a4bf}
+.scroll{max-height:340px;overflow:auto}
+.pipeline{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}.step{background:var(--panel2);border:1px solid var(--line);padding:9px 11px;border-radius:9px;font-size:11px;color:#cfe1f8}.step.done{border-color:#2c6b57}.step.todo{opacity:.6;border-style:dashed}.arrow{color:var(--cyan);font-weight:800}
+.note{margin-top:16px;padding:13px 15px;border:1px solid #66502b;background:#241f18;border-radius:10px;color:#e9c98d;font-size:11px}
+.err{display:none;margin-bottom:16px;padding:13px 15px;border:1px solid #7a3438;background:#2b1a1d;border-radius:10px;color:#ffb3b7;font-size:12px}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:20px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.content,.two{grid-template-columns:1fr}.detail{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){header{padding:17px 4%}.badge{display:none}main{padding:20px 4%}.kpi-value{font-size:23px}.chart{gap:2px}.bar-label{font-size:8px}.bar-num{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">🚦</div><div><h1>Bengaluru Traffic Intelligence</h1><div class="sub">Random Forest + PCA congestion prediction for 20 Bengaluru hotspots</div></div></div>
+ <div class="badge" id="badge">● CONNECTING…</div>
+</header>
+<main>
+ <div class="err" id="err">Cannot reach the backend. Start it with <b>python3 app.py</b> and open <b>http://127.0.0.1:5000</b>.</div>
+ <div class="intro"><div><h2>Traffic Overview</h2><p id="range">Click anything on this page to explore it</p></div>
+  <div class="filters"><select id="fHotspot" aria-label="Hotspot"></select><select id="fDay" aria-label="Day"></select><select id="fHour" aria-label="Hour"></select><button class="btn ghost" id="reset">Reset</button></div></div>
+ <div class="chips" id="chips"></div>
+
+ <section class="grid kpis">
+  <div class="card"><div class="kpi-label">DATA RECORDS</div><div class="kpi-value" id="kRecords">–</div><div class="kpi-note" id="kScope">–</div></div>
+  <div class="card"><div class="kpi-label">AVG. VEHICLE SPEED</div><div class="kpi-value"><span id="kSpeed">–</span> <small style="font-size:14px">km/h</small></div><div class="kpi-note">Recorded average</div></div>
+  <div class="card"><div class="kpi-label">AVG. WAITING TIME</div><div class="kpi-value"><span id="kWait">–</span> <small style="font-size:14px">min</small></div><div class="kpi-note">Recorded average</div></div>
+  <div class="card"><div class="kpi-label">AVG. CONGESTION SCORE</div><div class="kpi-value" id="kScore">–</div><div class="kpi-note" id="kThr">–</div></div>
+ </section>
+
+ <section class="grid content">
+  <div class="card">
+   <div class="head"><div><h3>Hourly forecast</h3><p class="desc">Click a bar to inspect that hour. Colour = predicted level, ★ = efficient road use.</p></div>
+    <div class="tabs" id="tabs"><button class="tab on" data-m="volume">Vehicles</button><button class="tab" data-m="score">Congestion</button><button class="tab" data-m="wait">Waiting time</button></div></div>
+   <div class="chart" id="chart"></div>
+   <div class="legend"><span>Filter:</span><button class="lv" data-lv="Low"><i class="dot" style="background:var(--green)"></i>Low</button><button class="lv" data-lv="Medium"><i class="dot" style="background:var(--amber)"></i>Medium</button><button class="lv" data-lv="High"><i class="dot" style="background:var(--red)"></i>High</button>
+    <label class="check"><input type="checkbox" id="showActual" checked> Show recorded value (dashed line)</label></div>
+   <div class="detail" id="detail"></div>
+  </div>
+  <div class="card"><h3>Congestion level distribution</h3><p class="desc">Click a level to highlight it across the dashboard</p>
+   <div class="ring-area"><div class="ring" id="ring"><div class="ring-center"><strong id="ringN">–</strong><span>RECORDS</span></div></div><div class="legend-list" id="ringLegend"></div></div>
+   <div class="times" style="margin-top:18px" id="times"></div></div>
+ </section>
+
+ <section class="grid two">
+  <div class="card"><h3>Hotspot map</h3><p class="desc">Each dot is a hotspot (size = vehicles, colour = level). Click to select it.</p><svg class="map" id="map" viewBox="0 0 420 340"></svg></div>
+  <div class="card"><h3>Day × hour heatmap</h3><p class="desc" id="heatDesc">Predicted congestion score. Click a cell to pick that day and hour.</p><div class="heat" id="heat"></div></div>
+ </section>
+
+ <section class="grid two">
+  <div class="card"><h3>Predict traffic</h3><p class="desc">Ask the model about any hotspot, day and hour (also updates when you click bars, cells and dots)</p>
+   <div class="form"><select id="pHotspot"></select><select id="pDay"></select><select id="pHour"></select><button class="btn" id="pGo">Predict</button></div>
+   <div class="result" id="pResult"></div></div>
+  <div class="card"><h3>Hotspot ranking</h3><p class="desc">Click a row to select a hotspot, click a heading to sort</p>
+   <div class="scroll"><table class="table"><thead><tr><th>HOTSPOT</th><th class="sort" data-k="score">SCORE ↕</th><th class="sort" data-k="wait">WAIT ↕</th><th class="sort" data-k="volume">VEHICLES ↕</th><th>LEVEL</th></tr></thead><tbody id="rank"></tbody></table></div></div>
+ </section>
+
+ <section class="grid two">
+  <div class="card"><h3>Model performance</h3><p class="desc">Random Forest Regression on a held-out 20% test set</p>
+   <table class="table"><thead><tr><th>TARGET</th><th>TEST R²</th><th>CV R²</th><th>MAE</th></tr></thead><tbody id="metrics"></tbody></table>
+   <div class="mrow"><span>Level accuracy (Low / Medium / High)</span><strong id="acc">–</strong></div>
+   <div class="mrow"><span>PCA: variance explained by PC1</span><strong id="pca">–</strong></div></div>
+  <div class="card"><h3>AI system workflow</h3><p class="desc">Solid = implemented, dashed = pending</p>
+   <div class="pipeline"><span class="step done">Traffic data</span><b class="arrow">→</b><span class="step done">Preprocessing</span><b class="arrow">→</b><span class="step done">PCA</span><b class="arrow">→</b><span class="step done">Random Forest</span><b class="arrow">→</b><span class="step done">Hourly forecast</span><b class="arrow">→</b><span class="step todo">Adaptive signals</span><b class="arrow">→</b><span class="step todo">SUMO + TraCI</span></div></div>
+ </section>
+ <div class="note"><strong>Status:</strong> All numbers on this page are computed by the Python backend from the Bengaluru traffic dataset (one week of hourly readings). Forecasts are model estimates by hotspot, day and hour, not live traffic. Adaptive signal control and the SUMO simulation are still pending.</div>
+</main>
+<footer>Bengaluru Traffic Congestion Optimization · CSE Project Dashboard</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hr = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+const COLORS = {Low:'var(--green)', Medium:'var(--amber)', High:'var(--red)'};
+const METRICS = {
+  volume: {pred:'pred_volume', act:'actual_volume', label:'Vehicles', dec:0},
+  score:  {pred:'pred_score',  act:'actual_score',  label:'Congestion score', dec:1},
+  wait:   {pred:'pred_wait',   act:'actual_wait',   label:'Waiting time (min)', dec:1},
+};
+const state = {hotspot:'all', day:'all', hour:null, level:null, metric:'volume', showActual:true, sortKey:'score', sortDir:-1};
+let META = null, HOURLY = [], RANK = [], HEAT = null;
+
+async function api(path, params = {}) {
+  const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== null && v !== undefined));
+  const q = new URLSearchParams(clean).toString();
+  const r = await fetch('/api/' + path + (q ? '?' + q : ''));
+  if (!r.ok) throw new Error((await r.json()).error || r.statusText);
+  return r.json();
+}
+function showErr(e) { console.error(e); $('err').style.display = 'block'; $('badge').textContent = '● BACKEND OFFLINE'; $('badge').classList.add('off'); }
+function levelOf(score) { return score < META.thresholds.low_below ? 'Low' : score < META.thresholds.high_from ? 'Medium' : 'High'; }
+
+/* ---------- state ---------- */
+function setState(patch) { Object.assign(state, patch); syncControls(); renderChips(); loadAll(); }
+function syncControls() {
+  $('fHotspot').value = state.hotspot; $('fDay').value = state.day; $('fHour').value = state.hour === null ? 'all' : state.hour;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.m === state.metric));
+  document.querySelectorAll('.lv').forEach(b => b.classList.toggle('on', b.dataset.lv === state.level));
+  if (state.hotspot !== 'all') $('pHotspot').value = state.hotspot;
+  if (state.day !== 'all') $('pDay').value = state.day;
+  if (state.hour !== null) $('pHour').value = state.hour;
+}
+function renderChips() {
+  const c = [];
+  if (state.hotspot !== 'all') c.push(['hotspot', 'Hotspot: ' + state.hotspot, 'all']);
+  if (state.day !== 'all') c.push(['day', 'Day: ' + state.day, 'all']);
+  if (state.hour !== null) c.push(['hour', 'Hour: ' + hr(state.hour), null]);
+  if (state.level) c.push(['level', 'Level: ' + state.level, null]);
+  $('chips').innerHTML = c.length
+    ? c.map(([k, t, v]) => `<button class="chip" data-k="${k}" data-v="${v}">${esc(t)} ✕</button>`).join('')
+    : '<span class="hint">No filters applied. Try clicking a bar, a map dot, a heatmap cell or a table row.</span>';
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => setState({[b.dataset.k]: b.dataset.v === 'null' ? null : b.dataset.v}));
+}
+
+/* ---------- renderers ---------- */
+async function loadSummary() {
+  const s = await api('summary', {hotspot: state.hotspot, day: state.day, hour: state.hour});
+  $('kRecords').textContent = s.records.toLocaleString();
+  $('kScope').textContent = (state.hotspot === 'all' ? 'All hotspots' : state.hotspot) + (state.hour !== null ? ' · ' + hr(state.hour) : '');
+  $('kSpeed').textContent = s.avg_speed; $('kWait').textContent = s.avg_wait; $('kScore').textContent = s.avg_score;
+  $('ringN').textContent = s.records.toLocaleString();
+  const total = s.records || 1; let acc = 0; const stops = [];
+  ['Low','Medium','High'].forEach(k => { const p = s.levels[k] / total * 100; stops.push(`${COLORS[k]} ${acc}% ${acc + p}%`); acc += p; });
+  $('ring').style.background = `conic-gradient(${stops.join(',')})`;
+  $('ringLegend').innerHTML = ['Low','Medium','High'].map(k =>
+    `<button class="legend-row ${state.level === k ? 'on' : ''}" data-lv="${k}"><span><i class="swatch" style="background:${COLORS[k]}"></i>${k}</span><strong>${(s.levels[k]/total*100).toFixed(1)}% · ${s.levels[k]}</strong></button>`).join('');
+  $('ringLegend').querySelectorAll('button').forEach(b => b.onclick = () => toggleLevel(b.dataset.lv));
+}
+function toggleLevel(lv) { setState({level: state.level === lv ? null : lv}); }
+
+async function loadHourly() { HOURLY = await api('hourly', {hotspot: state.hotspot, day: state.day}); renderChart(); renderDetail(); }
+function renderChart() {
+  const m = METRICS[state.metric];
+  const max = Math.max(...HOURLY.map(x => Math.max(x[m.pred], state.showActual ? x[m.act] : 0))) || 1;
+  $('chart').innerHTML = HOURLY.map(x => {
+    const dim = state.level && x.level !== state.level;
+    const sel = state.hour === x.hour;
+    const actual = state.showActual ? `<div class="actual" style="bottom:${x[m.act] / max * 100}%"></div>` : '';
+    return `<button class="bar-wrap ${sel ? 'sel' : ''} ${dim ? 'dim' : ''}" data-h="${x.hour}" aria-label="${hr(x.hour)}" title="${hr(x.hour)}: predicted ${x[m.pred].toFixed(m.dec)}, recorded ${x[m.act].toFixed(m.dec)} (${x.level})">
+     <div class="star">${x.efficient ? '★' : ''}</div><div class="bar-num">${x[m.pred].toFixed(m.dec)}</div>
+     <div class="bar ${x.level}" style="height:${x[m.pred] / max * 70}%">${actual}</div><div class="bar-label">${hr(x.hour)}</div></button>`;
+  }).join('');
+  $('chart').querySelectorAll('.bar-wrap').forEach(b => b.onclick = () => {
+    const h = +b.dataset.h; setState({hour: state.hour === h ? null : h});
+  });
+}
+function renderDetail() {
+  if (state.hour === null) { $('detail').innerHTML = '<div class="hintbox">👆 Click a bar to see predicted vs recorded values for that hour</div>'; return; }
+  const x = HOURLY.find(r => r.hour === state.hour); if (!x) return;
+  $('detail').innerHTML = `
+   <div class="tile"><div class="l">${hr(x.hour)} · Level</div><div class="v"><span class="pill ${x.level}" style="font-size:12px">${x.level}</span></div></div>
+   <div class="tile"><div class="l">Vehicles</div><div class="v">${x.pred_volume} <small>pred</small></div><small>${x.actual_volume} recorded</small></div>
+   <div class="tile"><div class="l">Congestion score</div><div class="v">${x.pred_score} <small>pred</small></div><small>${x.actual_score} recorded</small></div>
+   <div class="tile"><div class="l">Waiting time</div><div class="v">${x.pred_wait} min</div><small>${x.efficient ? '★ efficient road use' : 'not an efficient hour'}</small></div>`;
+}
+async function loadTimes() {
+  const t = await api('best-times', {hotspot: state.hotspot, day: state.day});
+  const row = (label, arr) => `<div class="trow"><div class="tl">${label}</div><div class="hrs">${arr.length ? arr.map(h => `<button class="hb ${state.hour === h ? 'on' : ''}" data-h="${h}">${hr(h)}</button>`).join('') : '–'}</div></div>`;
+  $('times').innerHTML = row('Best hours to travel', t.best_hours) + row('All low-congestion hours', t.low_hours) + row('Busiest hour', [t.worst_hour]) + row('Most efficient road use', t.efficient_hours);
+  $('times').querySelectorAll('.hb').forEach(b => b.onclick = () => setState({hour: +b.dataset.h}));
+}
+async function loadHeat() {
+  HEAT = await api('heatmap', {hotspot: state.hotspot}); renderHeat();
+}
+function renderHeat() {
+  if (!HEAT) return;
+  const flat = HEAT.values.flat(); const lo = Math.min(...flat), hi = Math.max(...flat);
+  $('heatDesc').textContent = `Predicted congestion score for ${state.hotspot === 'all' ? 'all hotspots' : state.hotspot}. Click a cell to pick that day and hour.`;
+  $('heat').style.gridTemplateColumns = `62px repeat(${HEAT.hours.length}, 1fr)`;
+  let html = '<div></div>' + HEAT.hours.map(h => `<div class="h">${h % 12 || 12}${h < 12 ? 'a' : 'p'}</div>`).join('');
+  HEAT.days.forEach((d, i) => {
+    html += `<div class="d">${d.slice(0, 3)}</div>`;
+    HEAT.values[i].forEach((v, j) => {
+      const h = HEAT.hours[j], t = (v - lo) / (hi - lo || 1), hue = 135 - t * 135;
+      const sel = state.day === d && state.hour === h;
+      const dim = state.level && levelOf(v) !== state.level;
+      html += `<button class="c ${sel ? 'sel' : ''} ${dim ? 'dim' : ''}" data-d="${d}" data-h="${h}" style="background:hsl(${hue},62%,52%)" title="${d} ${hr(h)}: ${v}">${Math.round(v)}</button>`;
+    });
+  });
+  $('heat').innerHTML = html;
+  $('heat').querySelectorAll('.c').forEach(c => c.onclick = () => {
+    const d = c.dataset.d, h = +c.dataset.h;
+    const same = state.day === d && state.hour === h;
+    setState(same ? {day: 'all', hour: null} : {day: d, hour: h});
+  });
+}
+async function loadRank() { RANK = await api('hotspot-ranking', {day: state.day, hour: state.hour}); renderRank(); renderMap(); }
+function renderRank() {
+  const rows = RANK.filter(r => !state.level || r.level === state.level)
+    .sort((a, b) => (a[state.sortKey] - b[state.sortKey]) * state.sortDir);
+  $('rank').innerHTML = rows.map(r => `<tr class="${state.hotspot === r.hotspot ? 'sel' : ''}" data-n="${esc(r.hotspot)}"><td>${esc(r.hotspot)}</td><td>${r.score}</td><td>${r.wait}</td><td>${r.volume}</td><td><span class="pill ${r.level}">${r.level}</span></td></tr>`).join('')
+    || '<tr><td colspan="5" style="color:var(--muted)">No hotspots match this level for the selected time.</td></tr>';
+  $('rank').querySelectorAll('tr[data-n]').forEach(tr => tr.onclick = () => toggleHotspot(tr.dataset.n));
+}
+function toggleHotspot(n) { setState({hotspot: state.hotspot === n ? 'all' : n}); }
+function renderMap() {
+  if (!RANK.length) return;
+  const W = 420, H = 340, P = 28;
+  const lats = RANK.map(r => r.lat), lons = RANK.map(r => r.lon);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats), minLon = Math.min(...lons), maxLon = Math.max(...lons);
+  const k = Math.cos(((minLat + maxLat) / 2) * Math.PI / 180);
+  const sc = Math.min((W - 2 * P) / ((maxLon - minLon) * k || 1), (H - 2 * P) / (maxLat - minLat || 1));
+  const ox = (W - (maxLon - minLon) * k * sc) / 2, oy = (H - (maxLat - minLat) * sc) / 2;
+  const maxV = Math.max(...RANK.map(r => r.volume)), minV = Math.min(...RANK.map(r => r.volume));
+  let svg = '';
+  RANK.forEach(r => {
+    const x = ox + (r.lon - minLon) * k * sc, y = H - oy - (r.lat - minLat) * sc;
+    const rad = 6 + (r.volume - minV) / (maxV - minV || 1) * 9, sel = state.hotspot === r.hotspot;
+    const dim = state.level && r.level !== state.level;
+    svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${COLORS[r.level]}" opacity="${dim ? .18 : .9}" stroke="${sel ? '#fff' : '#0b1220'}" stroke-width="${sel ? 3 : 1.5}" data-n="${esc(r.hotspot)}"><title>${esc(r.hotspot)}: ${r.level}, score ${r.score}, ${r.volume} vehicles</title></circle>`;
+    if (sel) svg += `<text x="${Math.min(x + rad + 4, W - 120)}" y="${y + 3}">${esc(r.hotspot)}</text>`;
+  });
+  $('map').innerHTML = svg;
+  $('map').querySelectorAll('circle').forEach(c => c.onclick = () => toggleHotspot(c.dataset.n));
+}
+
+async function predict() {
+  try {
+    const p = await api('predict', {hotspot: $('pHotspot').value, day: $('pDay').value, hour: $('pHour').value});
+    $('pResult').innerHTML = `
+     <div class="tile"><div class="l">Waiting time</div><div class="v">${p.waiting_time_min} min</div></div>
+     <div class="tile"><div class="l">Vehicle count</div><div class="v">${p.vehicle_count.toLocaleString()}</div></div>
+     <div class="tile"><div class="l">Congestion level</div><div class="v"><span class="pill ${p.level}" style="font-size:13px">${p.level}</span> <small>score ${p.congestion_score}</small></div></div>
+     <div class="tile"><div class="l">Road use</div><div class="v"><span class="pill ${p.efficient ? 'Low' : 'no'}" style="font-size:13px">${p.efficient ? 'Efficient' : 'Not efficient'}</span></div></div>`;
+  } catch (e) { $('pResult').innerHTML = `<div class="hintbox">${esc(e.message)}</div>`; }
+}
+async function loadAll() {
+  try { await Promise.all([loadSummary(), loadHourly(), loadTimes(), loadHeat(), loadRank()]); if (state.hotspot !== 'all' && state.day !== 'all' && state.hour !== null) predict(); }
+  catch (e) { showErr(e); }
+}
+
+/* ---------- init ---------- */
+const fill = (el, items, first, fmt = x => x) => el.innerHTML = (first ? `<option value="all">${first}</option>` : '') + items.map(i => `<option value="${esc(i)}">${esc(fmt(i))}</option>`).join('');
+async function init() {
+  try {
+    const [meta, met] = await Promise.all([api('meta'), api('metrics')]);
+    META = meta;
+    fill($('fHotspot'), meta.hotspots, 'All hotspots'); fill($('fDay'), meta.days, 'All days'); fill($('fHour'), meta.hours, 'Any hour', hr);
+    fill($('pHotspot'), meta.hotspots); fill($('pDay'), meta.days); fill($('pHour'), meta.hours, null, hr); $('pHour').value = 9;
+    $('range').textContent = `Data from ${meta.date_range[0]} to ${meta.date_range[1]} · click anything to explore`;
+    $('kThr').textContent = `Low < ${meta.thresholds.low_below} · High ≥ ${meta.thresholds.high_from}`;
+    $('metrics').innerHTML = met.models.map(m => `<tr style="cursor:default"><td>${esc(m.target)}</td><td>${m.r2}</td><td>${m.cv_r2}</td><td>${m.mae}</td></tr>`).join('');
+    $('acc').textContent = (met.level_accuracy * 100).toFixed(0) + '%'; $('pca').textContent = (met.pca.explained[0] * 100).toFixed(0) + '%';
+    $('badge').textContent = '● MODEL CONNECTED · DATASET FORECAST';
+
+    $('fHotspot').onchange = e => setState({hotspot: e.target.value});
+    $('fDay').onchange = e => setState({day: e.target.value});
+    $('fHour').onchange = e => setState({hour: e.target.value === 'all' ? null : +e.target.value});
+    $('reset').onclick = () => setState({hotspot:'all', day:'all', hour:null, level:null});
+    document.querySelectorAll('.tab').forEach(t => t.onclick = () => { state.metric = t.dataset.m; syncControls(); renderChart(); });
+    document.querySelectorAll('.lv').forEach(b => b.onclick = () => toggleLevel(b.dataset.lv));
+    $('showActual').onchange = e => { state.showActual = e.target.checked; renderChart(); };
+    document.querySelectorAll('th.sort').forEach(th => th.onclick = () => {
+      state.sortDir = state.sortKey === th.dataset.k ? -state.sortDir : -1; state.sortKey = th.dataset.k; renderRank();
+    });
+    $('pGo').onclick = predict;
+    syncControls(); renderChips(); await loadAll(); await predict();
+  } catch (e) { showErr(e); }
+}
+init();
+</script>
+</body>
+</html>
