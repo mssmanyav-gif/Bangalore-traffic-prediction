@@ -19,25 +19,7 @@ A machine learning project that predicts traffic congestion at 20 Bengaluru hots
 | **PCA** | Combines vehicles, queue, waiting time and speed into a single congestion index (first component explains 82% of the variance) |
 | **Feature selection** (VIF, mutual information, Random Forest importance, RFE, L1) | Chooses the most useful inputs |
 
-## Results
 
-| Target | Test R² | CV R² | MAE |
-|---|---|---|---|
-| Waiting time | 0.60 | 0.42 | 0.37 min |
-| Congestion score | 0.62 | 0.37 | 4.28 |
-| Vehicle count | 0.91 | 0.66 | 48 vehicles |
-
-Congestion level accuracy (Low / Medium / High): **66%**.
-
-Cross-validated R² is the more cautious figure, because the data covers only one week.
-
-**SUMO simulation** (Silk Board, Monday 9 AM, demo grid network):
-
-| Strategy | Avg waiting time | Travel time |
-|---|---|---|
-| Fixed-time (baseline) | 31.3 s | 113.3 s |
-| Adaptive (queue-based) | 8.3 s | 89.9 s |
-| Forecast-guided + adaptive | 7.9 s | 89.7 s |
 
 ## Dataset
 
