@@ -67,25 +67,6 @@ python3 build_network.py      # only needed once
 python3 run_simulation.py
 ```
 
-Refresh the dashboard to see the **Traffic simulation** card. Other options:
-
-```bash
-python3 run_simulation.py --hotspot "Hebbal Flyover" --day Friday --hour 19
-python3 run_simulation.py --gui        # watch the cars in sumo-gui
-```
-
-### Download the PDF report
-
-Click **Download PDF report** on the dashboard. The report follows your current filters (hotspot, day, hour).
-
-### Check the data cleaning
-
-```bash
-python3 data_cleaning.py
-```
-
-This prints the before-and-after quality report and saves the cleaned data.
-
 ## Dashboard features
 
 - Filter by hotspot, day and hour. Everything on the page updates.
